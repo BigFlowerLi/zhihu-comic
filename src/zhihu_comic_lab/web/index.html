@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zhihu Comic Lab</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260522-aligned-visuals">
+</head>
+<body>
+  <main class="app">
+    <section class="workspace">
+      <form class="control-panel" id="storyboardForm">
+        <div class="brand-row">
+          <div>
+            <h1>Zhihu Comic Lab</h1>
+            <p class="status-line" id="statusLine">上传文档生成漫画分镜</p>
+          </div>
+          <button class="icon-button" id="resetButton" type="button" title="重置">
+            <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+
+        <label class="drop-zone" id="dropZone">
+          <input id="fileInput" name="file" type="file" accept=".txt,.md,.markdown,.docx">
+          <span class="drop-icon" aria-hidden="true">⇧</span>
+          <span class="drop-title" id="fileName">选择 .txt / .md / .docx</span>
+          <span class="drop-meta" id="fileMeta">未选择文件</span>
+        </label>
+
+        <div class="field-grid">
+          <label>
+            <span>标题</span>
+            <input id="titleInput" name="title" type="text" placeholder="留空则自动识别">
+          </label>
+          <label>
+            <span>作者</span>
+            <input id="authorInput" name="author" type="text" placeholder="Unknown">
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            <span>风格</span>
+            <select id="styleInput" name="style">
+              <option value="zhihu-clean">知乎清爽</option>
+              <option value="zhihu-dry-humor">冷幽默</option>
+              <option value="manga-gag">日漫搞笑</option>
+              <option value="anime-color-heroine">彩色日漫女主</option>
+              <option value="warm-story">温暖故事</option>
+              <option value="knowledge-card">知识卡片</option>
+            </select>
+          </label>
+          <label>
+            <span>格数 <strong id="panelValue">6</strong></span>
+            <input id="panelsInput" name="panels" type="range" min="4" max="12" value="6">
+          </label>
+        </div>
+
+        <label class="check-row">
+          <input id="authorizedInput" name="authorized" type="checkbox" checked>
+          <span>我拥有或已获得改编授权</span>
+        </label>
+
+        <button class="primary-button" id="generateButton" type="submit">
+          <span aria-hidden="true">▣</span>
+          生成预览
+        </button>
+
+        <section class="api-panel">
+          <div class="section-title">
+            <span>图片模型</span>
+            <button class="text-button" id="testApiButton" type="button">测试连接</button>
+          </div>
+          <label>
+            <span>API 配置 JSON</span>
+            <textarea id="apiConfigInput" rows="5" spellcheck="false" placeholder='{"_type":"newapi_channel_conn","key":"your-api-key","url":"https://api.example.com"}'></textarea>
+          </label>
+          <div class="field-grid">
+            <label>
+              <span>文本模型</span>
+              <input id="textModelInput" type="text" value="aws/claude-sonnet-4-6">
+            </label>
+            <label>
+              <span>图片模型</span>
+              <input id="imageModelInput" type="text" value="gpt-image-2">
+            </label>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span>尺寸</span>
+              <select id="imageSizeInput">
+                <option value="1024x1024">1024 x 1024</option>
+                <option value="1536x1024">1536 x 1024</option>
+                <option value="1024x1536">1024 x 1536</option>
+              </select>
+            </label>
+            <label class="check-row compact-check">
+              <input id="llmStoryboardInput" type="checkbox" checked>
+              <span>AI 精修分镜</span>
+            </label>
+          </div>
+          <p class="hint-text" id="apiStatus">Key 只随请求发送，不写入仓库。</p>
+        </section>
+      </form>
+
+      <section class="preview-panel">
+        <div class="preview-head">
+          <div>
+            <p class="eyebrow">Comic Draft</p>
+            <h2 id="previewTitle">等待文档</h2>
+          </div>
+          <div class="actions">
+            <button class="icon-button" id="downloadJsonButton" type="button" title="下载 JSON" disabled>
+              <span aria-hidden="true">↓</span>
+            </button>
+            <button class="icon-button" id="copyPromptButton" type="button" title="复制提示词" disabled>
+              <span aria-hidden="true">⧉</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-strip" id="summaryStrip">
+          <span>文档</span>
+          <strong>-</strong>
+          <span>风格</span>
+          <strong>-</strong>
+          <span>格数</span>
+          <strong>-</strong>
+        </div>
+
+        <div class="warning-strip" id="warningStrip" hidden></div>
+
+        <section class="image-stage" id="imageStage" hidden>
+          <div class="image-stage-head">
+            <div>
+              <p class="eyebrow">Generated Image</p>
+              <h3 id="stageTitle">Panel</h3>
+            </div>
+            <div class="image-actions">
+              <button class="text-button" id="openImageButton" type="button">大图查看</button>
+              <button class="text-button" id="downloadImageButton" type="button">保存成品图</button>
+            </div>
+          </div>
+          <button class="stage-image-button" id="stageImageButton" type="button">
+            <span class="stage-frame">
+              <img id="stageImage" alt="Generated comic panel">
+            </span>
+          </button>
+        </section>
+
+        <div class="comic-scroll" id="comicScroll">
+          <div class="empty-state">
+            <span aria-hidden="true">□</span>
+            <p>选择一篇自己的文章开始。</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div class="lightbox" id="imageLightbox" hidden>
+    <button class="lightbox-close" id="closeLightboxButton" type="button" aria-label="关闭">×</button>
+    <div class="lightbox-frame">
+      <img id="lightboxImage" alt="Generated comic panel large preview">
+    </div>
+  </div>
+  <script src="/static/app.js?v=20260522-aligned-visuals"></script>
+</body>
+</html>

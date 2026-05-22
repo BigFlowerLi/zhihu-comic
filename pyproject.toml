@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zhihu-comic-lab"
+version = "0.1.0"
+description = "Turn authorized long-form Chinese articles into comic storyboards and image prompts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Zhihu Comic Lab contributors" }
+]
+keywords = ["zhihu", "comic", "storyboard", "aigc", "content-creation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Text Processing"
+]
+
+[project.scripts]
+zcomic = "zhihu_comic_lab.cli:main"
+zcomic-web = "zhihu_comic_lab.webapp:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+zhihu_comic_lab = ["py.typed", "web/*.html", "web/*.css", "web/*.js"]
